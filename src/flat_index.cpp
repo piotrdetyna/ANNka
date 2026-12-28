@@ -8,11 +8,10 @@
 namespace annka {
 
 
-FlatIndex::FlatIndex(std::size_t dimension) {
+FlatIndex::FlatIndex(std::size_t dimension) : dimension_(dimension) {
     if (dimension == 0) {
         throw std::invalid_argument("Dimension must be greater than 0!");
     }
-    dimension_ = dimension;
 }
 
 std::size_t FlatIndex::add_vector(std::span<const float> to_add){
@@ -30,23 +29,34 @@ std::vector<SearchResult> FlatIndex::search(std::span<const float> query, std::s
     if (query.size() != dimension_) {
         throw std::invalid_argument("Query vector dimension must match index dimension!");
     }
-
+    std::size_t vector_count = data_.size()/dimension_;
     std::vector<SearchResult> search_results;
-    search_results.reserve(data_.size()/dimension_);
+    k = std::min(vector_count, k);
+    search_results.reserve(k+1);
 
-    for (std::size_t vector_id=0; vector_id<data_.size()/dimension_; vector_id++) {
+    if (k == 0) {
+        return search_results;
+    }
+
+    for (std::size_t vector_id=0; vector_id<vector_count; vector_id++) {
         std::span<const float> vector_to_check(data_.begin() + vector_id*dimension_, dimension_);
         float squared_distance = squared_l2(query, vector_to_check);
         SearchResult search_result{vector_id, squared_distance};
+
+        if (search_results.size() == k && search_results.front() < search_result){
+            continue;
+        }
+
         search_results.push_back(search_result);
+        std::push_heap(search_results.begin(), search_results.end());
+
+        if (search_results.size() > k) {
+            std::pop_heap(search_results.begin(), search_results.end());
+            search_results.pop_back();
+        }
+
     }
-    std::sort(search_results.begin(), search_results.end(), 
-        [](const SearchResult &result1, const SearchResult &result2) {
-            if (result1.squared_distance != result2.squared_distance)
-                return result1.squared_distance < result2.squared_distance;
-            return result1.id < result2.id;
-        });
-    search_results.resize(std::min(k, search_results.size()));
+    std::sort_heap(search_results.begin(), search_results.end());
     return search_results;
 }
 }

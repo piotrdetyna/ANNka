@@ -8,6 +8,12 @@ namespace annka {
 struct SearchResult {
     std::size_t id;
     float squared_distance;
+    bool operator<(const SearchResult& search_result) const {
+        if (squared_distance == search_result.squared_distance) 
+            return id < search_result.id;
+
+        return squared_distance < search_result.squared_distance;
+    }
 };
 
 class FlatIndex {
