@@ -4,9 +4,18 @@
 #include <stdexcept>
 #include <span>
 #include <algorithm>
+#include <cmath>
+
+bool are_finite(std::span<const float> v) {
+    for (const float a : v) {
+        if (!std::isfinite(a)) {
+            return false;
+        }
+    }
+    return true;
+}
 
 namespace annka {
-
 
 FlatIndex::FlatIndex(std::size_t dimension) : dimension_(dimension) {
     if (dimension == 0) {
@@ -19,6 +28,10 @@ std::size_t FlatIndex::add_vector(std::span<const float> to_add){
         throw std::invalid_argument("Vector dimension must match index dimension!");
     }
 
+    if (!are_finite(to_add)) {
+        throw std::invalid_argument("Vector must not contain NaN or inf values!");
+    }
+
     data_.insert(data_.end(), to_add.begin(), to_add.end());
 
     std::size_t added_id = data_.size() / dimension_ - 1;
@@ -29,6 +42,10 @@ std::vector<SearchResult> FlatIndex::search(std::span<const float> query, std::s
     if (query.size() != dimension_) {
         throw std::invalid_argument("Query vector dimension must match index dimension!");
     }
+    if (!are_finite(query)) {
+        throw std::invalid_argument("Query vector must not contain NaN or inf values!");
+    }
+
     std::size_t vector_count = data_.size()/dimension_;
     std::vector<SearchResult> search_results;
     k = std::min(vector_count, k);

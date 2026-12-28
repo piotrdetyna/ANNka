@@ -18,3 +18,10 @@ endif()
 
 add_executable(demo main.cpp)
 target_link_libraries(demo PRIVATE annka)
+
+
+option(ANNKA_BUILD_TESTS "Build unit tests" ${PROJECT_IS_TOP_LEVEL})
+if(ANNKA_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()
