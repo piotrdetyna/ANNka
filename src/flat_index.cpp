@@ -6,6 +6,9 @@
 #include <algorithm>
 #include <cmath>
 
+namespace annka {
+
+namespace {
 bool are_finite(std::span<const float> v) {
     for (const float a : v) {
         if (!std::isfinite(a)) {
@@ -14,8 +17,7 @@ bool are_finite(std::span<const float> v) {
     }
     return true;
 }
-
-namespace annka {
+} // namespace
 
 FlatIndex::FlatIndex(std::size_t dimension) : dimension_(dimension) {
     if (dimension == 0) {
