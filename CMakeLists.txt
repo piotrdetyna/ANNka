@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(annka LANGUAGES CXX)
 
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+if(PROJECT_IS_TOP_LEVEL AND NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
@@ -16,8 +16,10 @@ if(NOT MSVC)
   target_compile_options(annka PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-add_executable(demo main.cpp)
-target_link_libraries(demo PRIVATE annka)
+if(PROJECT_IS_TOP_LEVEL)
+  add_executable(demo main.cpp)
+  target_link_libraries(demo PRIVATE annka)
+endif()
 
 
 option(ANNKA_BUILD_TESTS "Build unit tests" ${PROJECT_IS_TOP_LEVEL})
